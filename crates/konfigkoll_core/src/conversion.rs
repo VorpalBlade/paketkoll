@@ -378,7 +378,7 @@ pub fn convert_packages_to_pkg_instructions(
             },
             PkgInstruction {
                 op: PkgOp::Install,
-                comment: package.desc.clone(),
+                comment: package.desc,
             },
         );
     }
