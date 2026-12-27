@@ -312,7 +312,7 @@ fn archive_to_entries(
 
 /// Files to ignore when reading archives
 fn special_archive_file(fname: &[u8]) -> bool {
-    hashify::tiny_set!(
+    hashify::set!(
         fname,
         b".BUILDINFO",
         b".CHANGELOG",

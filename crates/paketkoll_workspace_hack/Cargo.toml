@@ -37,7 +37,7 @@ log = { version = "0.4", default-features = false, features = ["std"] }
 memchr = { version = "2" }
 musli = { version = "0.0.124", default-features = false, features = ["alloc", "std"] }
 musli-core = { version = "0.0.124", default-features = false, features = ["alloc", "std"] }
-nix = { version = "0.31", default-features = false, features = ["fs", "user"] }
+nix = { version = "0.32", default-features = false, features = ["fs", "user"] }
 num-traits = { version = "0.2", default-features = false, features = ["i128", "std"] }
 once_cell = { version = "1", features = ["critical-section"] }
 regex-automata = { version = "0.4", default-features = false, features = ["dfa-build", "dfa-onepass", "hybrid", "meta", "nfa", "perf", "std", "unicode"] }
@@ -70,9 +70,7 @@ typenum = { version = "1", default-features = false, features = ["const-generics
 
 [target.x86_64-unknown-linux-gnu.dependencies]
 bitflags = { version = "2", default-features = false, features = ["std"] }
-byteorder = { version = "1" }
 miniz_oxide = { version = "0.9", features = ["simd"] }
-nix = { version = "0.31" }
 rustix = { version = "1", features = ["fs"] }
 
 [target.x86_64-unknown-linux-gnu.build-dependencies]
@@ -81,9 +79,7 @@ once_cell = { version = "1", features = ["critical-section"] }
 
 [target.x86_64-unknown-linux-musl.dependencies]
 bitflags = { version = "2", default-features = false, features = ["std"] }
-byteorder = { version = "1" }
 miniz_oxide = { version = "0.9", features = ["simd"] }
-nix = { version = "0.31" }
 rustix = { version = "1", features = ["fs"] }
 
 [target.x86_64-unknown-linux-musl.build-dependencies]
@@ -92,9 +88,7 @@ once_cell = { version = "1", features = ["critical-section"] }
 
 [target.aarch64-unknown-linux-musl.dependencies]
 bitflags = { version = "2", default-features = false, features = ["std"] }
-byteorder = { version = "1" }
 miniz_oxide = { version = "0.9", features = ["simd"] }
-nix = { version = "0.31" }
 rustix = { version = "1", features = ["fs"] }
 
 [target.aarch64-unknown-linux-musl.build-dependencies]

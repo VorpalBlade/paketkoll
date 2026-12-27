@@ -29,7 +29,7 @@ use std::path::PathBuf;
 /// These don't exist in the file system but do in the binary packages
 /// themselves.
 fn special_file(fname: &[u8]) -> bool {
-    hashify::tiny_set!(
+    hashify::set!(
         fname,
         b"./.BUILDINFO",
         b"./.CHANGELOG",
