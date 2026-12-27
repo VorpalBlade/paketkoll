@@ -6,7 +6,6 @@ use crate::types::Entry;
 use compact_str::CompactString;
 use compact_str::ToCompactString;
 use file::Line;
-use smallvec::SmallVec;
 use winnow::Parser;
 use winnow::error::ContextError;
 
@@ -103,7 +102,7 @@ fn parse_directive(line: Line) -> Result<Entry, ParseError> {
     } else {
         line.argument.map(CompactString::into_bytes)
     }
-    .map(SmallVec::into_boxed_slice);
+    .map(|arg| arg.into_boxed_slice());
 
     let cleanup_age = line.age.map(|a| super::Age { specifier: a });
 

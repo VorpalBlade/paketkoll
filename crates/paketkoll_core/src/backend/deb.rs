@@ -210,7 +210,7 @@ impl Files for Debian {
         let mut results = OriginalFilesResult::new();
 
         // List of directories to search for the package
-        let dir_candidates = smallvec::smallvec_inline![CACHE_PATH];
+        let dir_candidates: smallvec::SmallVec<&str, 4> = smallvec::SmallVec::inline([CACHE_PATH]);
 
         for (pkg, queries) in queries_by_pkg {
             // We may not have exact package name, try to figure this out:

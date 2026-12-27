@@ -140,7 +140,7 @@ pub enum ArchiveQueryError {
     #[error("Failed to find/download package")]
     PackageMissing {
         query: PackageRef,
-        alternates: SmallVec<[PackageRef; 4]>,
+        alternates: SmallVec<PackageRef, 4>,
     },
     /// Original file query error
     #[error("{0:?}")]

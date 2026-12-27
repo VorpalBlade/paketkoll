@@ -189,7 +189,8 @@ impl Files for ArchLinux {
         let mut results = OriginalFilesResult::new();
 
         // List of directories to search for the package
-        let dir_candidates = smallvec::smallvec_inline![self.pacman_config.cache_dir.as_str()];
+        let dir_candidates: smallvec::SmallVec<&str, 4> =
+            smallvec::SmallVec::inline([self.pacman_config.cache_dir.as_str()]);
 
         for (pkg, queries) in queries_by_pkg {
             // We may not have exact package name, try to figure this out:
@@ -273,7 +274,7 @@ impl ArchLinux {
             // Error if we couldn't find the package
             let package_path = package_path.ok_or_else(|| ArchiveQueryError::PackageMissing {
                 query: *pkg_ref,
-                alternates: smallvec::smallvec![*pkg_ref],
+                alternates: smallvec::SmallVec::from([*pkg_ref]),
             })?;
             Ok((*pkg_ref, package_path))
         })

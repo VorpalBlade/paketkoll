@@ -15,7 +15,7 @@ use std::path::PathBuf;
 /// Type for vector of issues.
 ///
 /// Optimised for almost always being empty or having at most one item.
-pub type IssueVec = SmallVec<[IssueKind; 1]>;
+pub type IssueVec = SmallVec<IssueKind, 1>;
 
 /// A package reference and an associated issue
 pub type PackageIssue = (Option<PackageRef>, Issue);

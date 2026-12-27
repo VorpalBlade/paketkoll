@@ -101,7 +101,7 @@ fn parse_depends(interner: &Interner, input: &str) -> Vec<Dependency<PackageRef>
     let mut result = vec![];
     for segment in input.split(',') {
         let segment = segment.trim_start();
-        let disjunctions: SmallVec<[&str; 4]> = segment.split('|').collect();
+        let disjunctions: SmallVec<&str, 4> = segment.split('|').collect();
         if disjunctions.len() > 1 {
             let alternatives = disjunctions
                 .into_iter()
@@ -201,7 +201,7 @@ pub(super) fn parse_status(
                 )
             };
             if line.starts_with(' ') {
-                let line_fragments: SmallVec<[&str; 4]> = line.split(' ').collect();
+                let line_fragments: SmallVec<&str, 4> = line.split(' ').collect();
                 if line_fragments.len() < 2 {
                     return Err(eyre::eyre!("Too short line")).wrap_err_with(ctx);
                 }
@@ -631,10 +631,10 @@ mod tests {
                 provides: vec![],
                 reason: Some(InstallReason::Explicit),
                 status: PackageInstallStatus::Installed,
-                ids: smallvec::smallvec![
+                ids: smallvec::SmallVec::from([
                     PackageRef::get_or_intern(&interner, "libc6"),
                     PackageRef::get_or_intern(&interner, "libc6:arm64"),
-                ],
+                ]),
             }]
         );
         assert_eq!(

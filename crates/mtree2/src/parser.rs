@@ -20,7 +20,7 @@ pub enum MTreeLine<'a> {
     Comment,
     /// Special commands (starting with '/') alter the behavior of later
     /// entries.
-    Special(SpecialKind, SmallVec<[Keyword<'a>; 5]>),
+    Special(SpecialKind, SmallVec<Keyword<'a>, 5>),
     /// Change the current directory to the parent of the current directory.
     DotDot,
     // For Relative and Full, the owning data structure is now shifted to one
@@ -30,10 +30,10 @@ pub enum MTreeLine<'a> {
     // MtreeLine::Relative does own the path via PathBuf.
     /// If the path does not contain a '/', it is regarded as a relative entry
     /// and appended to the current directory in scope.
-    Relative(PathBuf, SmallVec<[Keyword<'a>; 5]>),
+    Relative(PathBuf, SmallVec<Keyword<'a>, 5>),
     /// If the first word does contain a '/', it is regarded as a Full Path
     /// specification and no further processing is done.
-    Full(PathBuf, SmallVec<[Keyword<'a>; 5]>),
+    Full(PathBuf, SmallVec<Keyword<'a>, 5>),
 }
 
 impl<'a> MTreeLine<'a> {

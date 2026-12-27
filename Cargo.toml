@@ -30,10 +30,10 @@ dirs = "7.0.0"
 duct = "1.1.2"
 either = "1.19.0"
 eyre = "0.6.14"
-faster-hex = { version = "2.2.0", default-features = false, features = [
-    "std",
+faster-hex = { version = "2.2.0", default-features = false, features = ["std"] }
+flate2 = { version = "1.1.11", default-features = false, features = [
+    "zlib-rs",
 ] }
-flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
 flume = { version = "0.12.0", default-features = false }
 glob = "0.3.4"
 globset = "0.4.22"
@@ -73,12 +73,7 @@ scopeguard = "1.2.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_bytes = "0.11.19"
 serde_json = "1.0.157"
-smallvec = { version = "1.16.7", features = [
-    "const_generics",
-    "const_new",
-    "serde",
-    "union",
-] }
+smallvec = { version = "2.0.0", features = ["serde"] }
 strum = { version = "0.28.0", features = ["derive"] }
 sysinfo = { version = "0.40.5", default-features = false, features = [
     "multithread",
@@ -99,7 +94,7 @@ tracing-subscriber = { version = "0.3.24", features = [
     "env-filter",
     "parking_lot",
 ] }
-winnow = { version = "1.0.5", features = ["simd", "ascii"] }
+winnow = { version = "1.0.5", features = ["ascii", "simd"] }
 xz2 = "0.1.7"
 zstd = "0.14.6"
 

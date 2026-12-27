@@ -127,7 +127,7 @@ pub(crate) fn locate_package_file(
             );
             match entries {
                 Ok(paths) => {
-                    let mut paths: SmallVec<[_; 5]> =
+                    let mut paths: SmallVec<_, 5> =
                         paths.collect::<Result<_, _>>().wrap_err("Glob error")?;
                     paths.sort();
                     if paths.len() > 1 {
@@ -188,7 +188,7 @@ pub(crate) fn missing_packages<'strings>(
             );
             match entries {
                 Ok(paths) => {
-                    let mut paths: SmallVec<[_; 5]> = paths.collect::<Result<_, _>>()?;
+                    let mut paths: SmallVec<_, 5> = paths.collect::<Result<_, _>>()?;
                     paths.sort();
                     if paths.len() > 1 {
                         tracing::warn!(

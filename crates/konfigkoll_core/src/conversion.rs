@@ -404,7 +404,7 @@ mod tests {
                 provides: vec![],
                 reason: Some(InstallReason::Explicit),
                 status: PackageInstallStatus::Installed,
-                ids: smallvec::smallvec![],
+                ids: smallvec::SmallVec::new(),
                 architecture: None,
             },
             PackageInterned {
@@ -415,7 +415,7 @@ mod tests {
                 provides: vec![],
                 reason: Some(InstallReason::Dependency),
                 status: PackageInstallStatus::Installed,
-                ids: smallvec::smallvec![],
+                ids: smallvec::SmallVec::new(),
                 architecture: None,
             },
             PackageInterned {
@@ -427,7 +427,10 @@ mod tests {
                 provides: vec![],
                 reason: Some(InstallReason::Explicit),
                 status: PackageInstallStatus::Installed,
-                ids: smallvec::smallvec![PackageRef::get_or_intern(&interner, "quux/x86-64")],
+                ids: smallvec::SmallVec::from([PackageRef::get_or_intern(
+                    &interner,
+                    "quux/x86-64",
+                )]),
             },
         ];
 
