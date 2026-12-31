@@ -29,7 +29,6 @@ libc.workspace = true
 memchr.workspace = true
 nix = { workspace = true, features = ["feature"] }
 paketkoll_workspace_hack = { version = "0.1", path = "../paketkoll_workspace_hack" }
-smallvec.workspace = true
 strum.workspace = true
 thiserror.workspace = true
 winnow.workspace = true

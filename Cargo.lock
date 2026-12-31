@@ -3462,7 +3462,6 @@ dependencies = [
  "nix 0.32.0",
  "paketkoll_workspace_hack",
  "pretty_assertions",
- "smallvec 2.0.0",
  "strum",
  "thiserror",
  "winnow 1.0.5",
