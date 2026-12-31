@@ -6,3 +6,5 @@ pub use utils::safe_path_join;
 
 pub mod line_edit;
 mod utils;
+
+use paketkoll_workspace_hack as _;

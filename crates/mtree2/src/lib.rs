@@ -47,6 +47,7 @@
 //! Parsing of [strsvis VIS_CSTYLE](https://man.netbsd.org/strsvis.3)
 //! coded characters is added in addition as specified in [mtree(8)](https://man.netbsd.org/mtree.8) for the netbsd6 flavor.
 
+use paketkoll_workspace_hack as _;
 pub use parser::FileMode;
 pub use parser::FileType;
 pub use parser::Format;

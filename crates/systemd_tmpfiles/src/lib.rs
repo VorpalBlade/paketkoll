@@ -5,6 +5,7 @@ pub mod parser;
 pub mod specifier;
 mod types;
 
+use paketkoll_workspace_hack as _;
 pub use types::Age;
 pub use types::DeviceNode;
 pub use types::Directive;
