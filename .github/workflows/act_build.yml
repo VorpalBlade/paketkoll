@@ -67,7 +67,7 @@ jobs:
           echo "# Ld"
           ld -v
       - name: Install cross
-        uses: taiki-e/install-action@9983c65e42da123ff25d1f78505eb6de315aa172 # v2.87.20
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: cross@latest
       # Cache doesn't work when cross compiling anyway.
@@ -97,7 +97,7 @@ jobs:
           fi
           tar cf paketkoll.tar paketkoll
           zstd -T0 -6 paketkoll.tar
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.rust == 'stable' && contains(matrix.target, 'musl')
         with:
           name: paketkoll_${{ matrix.target }}.tar.zst
@@ -142,7 +142,7 @@ jobs:
       - name: Disable cargo workspace hack (to properly test features)
         run: cargo hakari disable
       - name: Cache builds
-        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Compile
         run: cargo test --locked ${{ matrix.features }} --verbose --no-run
       - name: Test
@@ -159,7 +159,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: paketkoll_x86_64-unknown-linux-musl.tar.zst
       - name: Unpack binaries
