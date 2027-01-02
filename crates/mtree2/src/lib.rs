@@ -47,6 +47,7 @@
 //! Parsing of [strsvis VIS_CSTYLE](https://man.netbsd.org/strsvis.3)
 //! coded characters is added in addition as specified in [mtree(8)](https://man.netbsd.org/mtree.8) for the netbsd6 flavor.
 
+use paketkoll_workspace_hack as _;
 pub use parser::FileMode;
 pub use parser::FileType;
 pub use parser::Format;
@@ -150,7 +151,8 @@ where
                 self.default_params.set_list(keywords.into_iter());
                 None
             }
-            // this won't work because keywords need to be parsed without arguments.
+            // this won't work because keywords need to be parsed without
+            // arguments.
             MTreeLine::Special(SpecialKind::Unset, _keywords) => unimplemented!(),
             MTreeLine::Relative(path, keywords) => {
                 let mut params = self.default_params.clone();
@@ -197,7 +199,8 @@ where
                 Err(e) => return Some(Err(Error::Io(e))),
             };
 
-            // If we have an accumulated line, append to it, otherwise use current line
+            // If we have an accumulated line, append to it, otherwise use
+            // current line
             let current_input = if let Some(mut acc) = accumulated_line.take() {
                 acc.extend_from_slice(&line);
                 Ok(acc)
@@ -225,7 +228,8 @@ where
                 Ok(Some(entry)) => Some(Ok(entry)),
                 Ok(None) => None,
                 Err(LineParseError::WrappedLine(_)) => {
-                    // This shouldn't happen since we checked for trailing backslash
+                    // This shouldn't happen since we checked for trailing
+                    // backslash
                     Some(Err(Error::Parser(ParserError(
                         "unexpected wrapped line at end of file".to_owned(),
                     ))))
@@ -610,14 +614,14 @@ impl fmt::Display for Params {
         }
         if let Some(ref v) = self.rmd160 {
             write!(f, "rmd160: ")?;
-            for ch in v.iter() {
+            for ch in v {
                 write!(f, "{ch:x}")?;
             }
             writeln!(f)?;
         }
         if let Some(ref v) = self.sha1 {
             write!(f, "sha1: ")?;
-            for ch in v.iter() {
+            for ch in v {
                 write!(f, "{ch:x}")?;
             }
             writeln!(f)?;
@@ -631,14 +635,14 @@ impl fmt::Display for Params {
         }
         if let Some(ref v) = self.sha384 {
             write!(f, "sha384: ")?;
-            for ch in v.iter() {
+            for ch in v {
                 write!(f, "{ch:x}")?;
             }
             writeln!(f)?;
         }
         if let Some(ref v) = self.sha512 {
             write!(f, "sha512: ")?;
-            for ch in v.iter() {
+            for ch in v {
                 write!(f, "{ch:x}")?;
             }
             writeln!(f)?;

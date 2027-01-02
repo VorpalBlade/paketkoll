@@ -71,7 +71,7 @@ pub fn check_installed_files(
                 Ok(Some(inner)) => Some((file_entry.package, inner)),
                 Ok(None) => None,
                 Err(err) => {
-                    let issues = smallvec::smallvec![IssueKind::FsCheckError(Box::new(err))];
+                    let issues = smallvec::SmallVec::from([IssueKind::FsCheckError(Box::new(err))]);
                     Some((
                         file_entry.package,
                         Issue::new(file_entry.path, issues, Some(file_entry.source)),
@@ -201,8 +201,9 @@ fn do_walk<'a>(
                             }
                             Ok(None) => (),
                             Err(err) => {
-                                let issues =
-                                    smallvec::smallvec![IssueKind::FsCheckError(Box::new(err))];
+                                let issues = smallvec::SmallVec::from([IssueKind::FsCheckError(
+                                    Box::new(err),
+                                )]);
                                 collector
                                     .send((
                                         file_entry.package,
@@ -222,7 +223,7 @@ fn do_walk<'a>(
                                 None,
                                 Issue::new(
                                     path.to_path_buf(),
-                                    smallvec::smallvec![IssueKind::Unexpected],
+                                    smallvec::SmallVec::from([IssueKind::Unexpected]),
                                     None,
                                 ),
                             ))
@@ -270,7 +271,7 @@ fn find_missing_files(
                 file_entry.package,
                 Issue::new(
                     file_entry.path.clone(),
-                    smallvec::smallvec![IssueKind::Missing],
+                    smallvec::SmallVec::from([IssueKind::Missing]),
                     Some(file_entry.source),
                 ),
             ))
@@ -322,8 +323,8 @@ pub fn canonicalize_file_entries(results: &mut Vec<FileEntry>) {
             (Some(parent), Some(filename)) => {
                 match parent.canonicalize() {
                     Ok(canonical_parent) => {
-                        // We only need to do work here if the parent path actually changed (saves
-                        // ~10 ms).
+                        // We only need to do work here if the parent path
+                        // actually changed (saves ~10 ms).
                         if canonical_parent != parent {
                             file_entry.path = canonical_parent.join(filename);
                         }
@@ -370,13 +371,13 @@ fn interpret_ignore_error(ignore_err: ignore::Error, context: Option<PathBuf>) -
                 None,
                 Issue::new(
                     context.unwrap_or_else(|| PathBuf::from("UNKNOWN_PATH")),
-                    smallvec::smallvec![IssueKind::PermissionDenied],
+                    smallvec::SmallVec::from([IssueKind::PermissionDenied]),
                     None,
                 ),
             ),
             _ => {
                 let issues =
-                    smallvec::smallvec![IssueKind::FsCheckError(Box::new(io_error.into()))];
+                    smallvec::SmallVec::from([IssueKind::FsCheckError(Box::new(io_error.into()))]);
                 (
                     None,
                     Issue::new(

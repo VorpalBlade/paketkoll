@@ -9,3 +9,5 @@
 #![allow(semicolon_in_expressions_from_macros)]
 
 pub mod pci;
+
+use paketkoll_workspace_hack as _;

@@ -58,8 +58,8 @@ where
     /// IDs for package (if not same as name).
     ///
     /// The first one should be the preferred or canonical one.
-    #[builder(default = "smallvec::smallvec![]")]
-    pub ids: SmallVec<[PackageT; 4]>,
+    #[builder(default = "SmallVec::new()")]
+    pub ids: SmallVec<PackageT, 4>,
 }
 
 /// Interned compact package

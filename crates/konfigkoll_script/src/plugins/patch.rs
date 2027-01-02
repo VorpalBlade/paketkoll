@@ -6,7 +6,6 @@ use regex::Regex;
 use rune::Any;
 use rune::ContextError;
 use rune::Module;
-use rune::runtime::Shared;
 use rune::runtime::VmResult;
 use std::borrow::Cow;
 use std::cell::RefCell;
@@ -88,8 +87,14 @@ enum Selector {
     Regex(#[rune(get)] String),
     /// A custom function, passed the line number and current line, returning a
     /// bool
-    #[rune(constructor)]
-    Function(#[rune(get)] Shared<rune::runtime::Function>),
+    Function(Rc<RefCell<rune::runtime::Function>>),
+}
+
+impl Selector {
+    #[rune::function(path = Self::function)]
+    fn function(f: rune::runtime::Function) -> Self {
+        Self::Function(Rc::new(RefCell::new(f)))
+    }
 }
 
 impl TryFrom<&Selector> for konfigkoll_utils::line_edit::Selector {
@@ -105,8 +110,8 @@ impl TryFrom<&Selector> for konfigkoll_utils::line_edit::Selector {
             Selector::Function(f) => {
                 let f = f.clone();
                 Ok(Self::Function(Rc::new(move |lineno, s| {
-                    let guard = f.borrow_mut().expect("Failed to borrow function object");
-                    match guard.call::<_, bool>((lineno, s)) {
+                    let guard = f.borrow_mut();
+                    match guard.call::<bool>((lineno, s)) {
                         VmResult::Ok(v) => v,
                         VmResult::Err(e) => {
                             tracing::error!(
@@ -171,8 +176,7 @@ enum Action {
     Subprogram(LineEditor),
     /// A custom function passed the current pattern buffer, returning a new
     /// pattern buffer
-    #[rune(constructor)]
-    Function(#[rune(get)] Shared<rune::runtime::Function>),
+    Function(Rc<RefCell<rune::runtime::Function>>),
 }
 
 impl Action {
@@ -180,6 +184,11 @@ impl Action {
     #[rune::function(path = Self::sub_program)]
     const fn sub_program(sub: LineEditor) -> Self {
         Self::Subprogram(sub)
+    }
+
+    #[rune::function(path = Self::function)]
+    fn function(f: rune::runtime::Function) -> Self {
+        Self::Function(Rc::new(RefCell::new(f)))
     }
 }
 
@@ -208,8 +217,8 @@ impl TryFrom<&Action> for konfigkoll_utils::line_edit::Action {
             Action::Function(f) => {
                 let f = f.clone();
                 Ok(Self::Function(Rc::new(move |s| {
-                    let guard = f.borrow_mut().expect("Failed to borrow function object");
-                    match guard.call::<_, String>((s,)) {
+                    let guard = f.borrow_mut();
+                    match guard.call::<String>((s,)) {
                         VmResult::Ok(v) => Cow::Owned(v),
                         VmResult::Err(e) => {
                             tracing::error!(
@@ -239,7 +248,9 @@ pub(crate) fn module() -> Result<Module, ContextError> {
     m.function_meta(LineEditor::add_inverted)?;
     m.function_meta(LineEditor::clone)?;
     m.ty::<Selector>()?;
+    m.function_meta(Selector::function)?;
     m.ty::<Action>()?;
+    m.function_meta(Action::function)?;
     m.function_meta(Action::sub_program)?;
 
     Ok(m)

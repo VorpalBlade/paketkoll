@@ -43,19 +43,17 @@
 //!     command.run().await;
 //! }
 //! ```
-
 use rune::Any;
 use rune::ContextError;
 use rune::Module;
 use rune::alloc::Vec;
+use rune::alloc::clone::TryClone;
 use rune::alloc::fmt::TryWrite;
 use rune::runtime::Bytes;
 use rune::runtime::Formatter;
 use rune::runtime::Mut;
-use rune::runtime::Shared;
 use rune::runtime::Value;
 use rune::runtime::VmResult;
-use rune::vm_try;
 use rune::vm_write;
 use std::io;
 use tokio::process;
@@ -128,9 +126,9 @@ struct Command {
 }
 
 impl Command {
-    #[rune::function(vm_result, protocol = STRING_DEBUG)]
-    fn string_debug(&self, f: &mut Formatter) {
-        vm_write!(f, "{:?}", self);
+    #[rune::function(protocol = DEBUG_FMT)]
+    fn string_debug(&self, f: &mut Formatter) -> VmResult<()> {
+        vm_write!(f, "{:?}", self)
     }
 
     /// Construct a new command.
@@ -145,13 +143,10 @@ impl Command {
     #[rune::function(instance)]
     fn args(&mut self, args: &[Value]) -> VmResult<()> {
         for arg in args {
-            match arg {
-                Value::String(s) => {
-                    self.inner.arg(&*vm_try!(s.borrow_ref()));
-                }
-                actual => {
-                    return VmResult::expected::<String>(vm_try!(actual.type_info()));
-                }
+            if let Ok(s) = arg.borrow_string_ref() {
+                self.inner.arg(&*s);
+            } else {
+                return VmResult::expected::<String>(arg.type_info());
             }
         }
 
@@ -214,9 +209,9 @@ struct Child {
 }
 
 impl Child {
-    #[rune::function(vm_result, protocol = STRING_DEBUG)]
-    fn string_debug(&self, f: &mut Formatter) {
-        vm_write!(f, "{:?}", self);
+    #[rune::function(protocol = DEBUG_FMT)]
+    fn string_debug(&self, f: &mut Formatter) -> VmResult<()> {
+        vm_write!(f, "{:?}", self)
     }
 
     /// Attempt to take the stdin of the child process.
@@ -316,8 +311,8 @@ impl Child {
             status: ExitStatus {
                 status: output.status,
             },
-            stdout: Shared::new(Bytes::from_vec(Vec::try_from(output.stdout).vm?)).vm?,
-            stderr: Shared::new(Bytes::from_vec(Vec::try_from(output.stderr).vm?)).vm?,
+            stdout: Value::new(Bytes::from_vec(Vec::try_from(output.stdout).vm?)).vm?,
+            stderr: Value::new(Bytes::from_vec(Vec::try_from(output.stderr).vm?)).vm?,
         })
     }
 }
@@ -329,34 +324,34 @@ struct Output {
     #[rune(get)]
     status: ExitStatus,
     #[rune(get)]
-    stdout: Shared<Bytes>,
+    stdout: Value,
     #[rune(get)]
-    stderr: Shared<Bytes>,
+    stderr: Value,
 }
 
 impl Output {
-    #[rune::function(vm_result, protocol = STRING_DEBUG)]
-    fn string_debug(&self, f: &mut Formatter) {
-        vm_write!(f, "{:?}", self);
+    #[rune::function(protocol = DEBUG_FMT)]
+    fn string_debug(&self, f: &mut Formatter) -> VmResult<()> {
+        vm_write!(f, "{:?}", self)
     }
 }
 
 /// The exit status from a completed child process
-#[derive(Debug, Clone, Copy, Any)]
+#[derive(Debug, TryClone, Clone, Copy, Any)]
 #[rune(item = ::process)]
 struct ExitStatus {
     status: std::process::ExitStatus,
 }
 
 impl ExitStatus {
-    #[rune::function(vm_result, protocol = STRING_DISPLAY)]
-    fn string_display(&self, f: &mut Formatter) {
-        vm_write!(f, "{}", self.status);
+    #[rune::function(protocol = DISPLAY_FMT)]
+    fn string_display(&self, f: &mut Formatter) -> VmResult<()> {
+        vm_write!(f, "{}", self.status)
     }
 
-    #[rune::function(vm_result, protocol = STRING_DEBUG)]
-    fn string_debug(&self, f: &mut Formatter) {
-        vm_write!(f, "{:?}", self);
+    #[rune::function(protocol = DEBUG_FMT)]
+    fn string_debug(&self, f: &mut Formatter) -> VmResult<()> {
+        vm_write!(f, "{:?}", self)
     }
 
     #[rune::function]
@@ -379,9 +374,9 @@ struct Stdio {
 }
 
 impl Stdio {
-    #[rune::function(vm_result, protocol = STRING_DEBUG)]
-    fn string_debug(&self, f: &mut Formatter) {
-        vm_write!(f, "{:?}", self);
+    #[rune::function(protocol = DEBUG_FMT)]
+    fn string_debug(&self, f: &mut Formatter) -> VmResult<()> {
+        vm_write!(f, "{:?}", self)
     }
 
     /// This stream will be ignored. This is the equivalent of attaching the
@@ -421,9 +416,9 @@ macro_rules! stdio_stream {
         }
 
         impl $name {
-            #[rune::function(vm_result, protocol = STRING_DEBUG)]
-            fn string_debug(&self, f: &mut Formatter) {
-                vm_write!(f, "{:?}", self);
+            #[rune::function(protocol = DEBUG_FMT)]
+            fn string_debug(&self, f: &mut Formatter) -> VmResult<()> {
+                vm_write!(f, "{:?}", self)
             }
 
             /// Try to convert into a `Stdio`, which allows creating a pipeline between

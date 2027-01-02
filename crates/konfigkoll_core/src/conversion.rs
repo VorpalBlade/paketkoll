@@ -336,8 +336,8 @@ fn fs_load_contents(path: &Utf8Path, checksum: Option<&Checksum>) -> eyre::Resul
         Some(_) | None => sha256_readable(&mut reader)?,
     };
     let size = path.metadata()?.size();
-    // I don't like this, but I don't see much of a better option to avoid running
-    // out of memory
+    // I don't like this, but I don't see much of a better option to avoid
+    // running out of memory
     if size > 512 {
         Ok(FileContents::FromFile {
             checksum,
@@ -378,7 +378,7 @@ pub fn convert_packages_to_pkg_instructions(
             },
             PkgInstruction {
                 op: PkgOp::Install,
-                comment: package.desc.clone(),
+                comment: package.desc,
             },
         );
     }
@@ -404,7 +404,7 @@ mod tests {
                 provides: vec![],
                 reason: Some(InstallReason::Explicit),
                 status: PackageInstallStatus::Installed,
-                ids: smallvec::smallvec![],
+                ids: smallvec::SmallVec::new(),
                 architecture: None,
             },
             PackageInterned {
@@ -415,7 +415,7 @@ mod tests {
                 provides: vec![],
                 reason: Some(InstallReason::Dependency),
                 status: PackageInstallStatus::Installed,
-                ids: smallvec::smallvec![],
+                ids: smallvec::SmallVec::new(),
                 architecture: None,
             },
             PackageInterned {
@@ -427,7 +427,10 @@ mod tests {
                 provides: vec![],
                 reason: Some(InstallReason::Explicit),
                 status: PackageInstallStatus::Installed,
-                ids: smallvec::smallvec![PackageRef::get_or_intern(&interner, "quux/x86-64")],
+                ids: smallvec::SmallVec::from([PackageRef::get_or_intern(
+                    &interner,
+                    "quux/x86-64",
+                )]),
             },
         ];
 

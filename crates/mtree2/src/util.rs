@@ -78,18 +78,40 @@ impl_from_hex_arr!(64);
 #[cold]
 fn map_faster_hex_err(input: &[u8], err: faster_hex::Error) -> ParserError {
     match err {
-        faster_hex::Error::InvalidChar => format!(
-            r#"input "{}" is not a valid hex string"#,
-            String::from_utf8_lossy(input)
+        faster_hex::Error::InvalidChar { byte, index, .. } => format!(
+            r#"input "{}" is not a valid hex string, problem at byte {} (index {})"#,
+            String::from_utf8_lossy(input),
+            byte,
+            index
         )
         .into(),
-        faster_hex::Error::InvalidLength(len) => format!(
-            r#"input length ({}) must be twice the vec size, but it is not (in "{}")"#,
-            len,
-            String::from_utf8_lossy(input)
+        faster_hex::Error::LengthMismatch {
+            expected, actual, ..
+        } => format!(
+            r#"input "{}" is not a valid hex string, expected {} bytes, got {}"#,
+            String::from_utf8_lossy(input),
+            expected,
+            actual
         )
         .into(),
         faster_hex::Error::Overflow => "Overflow on processing input".to_owned().into(),
+        faster_hex::Error::OutputTooSmall { required, .. } => format!(
+            r#"output requires at least {} bytes, but it is not (in "{}")"#,
+            required,
+            String::from_utf8_lossy(input)
+        )
+        .into(),
+        faster_hex::Error::OddLength => format!(
+            r#"input "{}" is not a valid hex string, length must be even"#,
+            String::from_utf8_lossy(input)
+        )
+        .into(),
+        other => format!(
+            r#"input "{}" is not a valid hex string, error: {}"#,
+            String::from_utf8_lossy(input),
+            other
+        )
+        .into(),
     }
 }
 
@@ -351,8 +373,8 @@ impl<'haystack> Iterator for MemchrSplitter<'haystack> {
 
     #[inline(always)]
     fn next(&mut self) -> Option<Self::Item> {
-        // Code here is based on bstr::ByteSlice::split_str, but thanks to using memchr
-        // instead of memmem this is much faster.
+        // Code here is based on bstr::ByteSlice::split_str, but thanks to using
+        // memchr instead of memmem this is much faster.
 
         // Early return if we're done
         if self.done {

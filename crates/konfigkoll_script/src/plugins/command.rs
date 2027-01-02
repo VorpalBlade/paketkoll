@@ -329,6 +329,7 @@ impl Commands {
 
     /// Change file mode
     #[rune::function(keep)]
+    #[allow(clippy::needless_pass_by_value)]
     pub fn chmod(&mut self, path: &str, mode: Value) -> KResult<()> {
         if self.phase != Phase::Main {
             return Err(
@@ -336,14 +337,13 @@ impl Commands {
             );
         }
         Self::verify_path(path)?;
-        let numeric_mode = match mode {
-            Value::Integer(m) => Mode::new(m as u32),
-            Value::String(str) => {
-                let guard = str.borrow_ref().wrap_err("Borrow guard failed")?;
-                // Convert text mode (u+rx,g+rw,o+r, etc) to numeric mode
-                Mode::parse(&guard)?
-            }
-            _ => return Err(eyre::eyre!("Invalid mode value").into()),
+        let numeric_mode = if let Ok(m) = mode.as_integer::<u32>() {
+            Mode::new(m)
+        } else if let Ok(m) = mode.borrow_string_ref() {
+            // Convert text mode (u+rx,g+rw,o+r, etc) to numeric mode
+            Mode::parse(&m)?
+        } else {
+            return Err(eyre::eyre!("Invalid mode value").into());
         };
 
         self.fs_actions.push(FsInstruction {

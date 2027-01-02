@@ -93,7 +93,7 @@ impl From<&FileEntry> for FileEntryCache {
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 enum FileEntryCacheWrapper {
     Cached(Vec<FileEntryCache>),
-    Missing(CompactString, SmallVec<[CompactString; 4]>),
+    Missing(CompactString, SmallVec<CompactString, 4>),
 }
 
 pub struct FromArchiveCache {
@@ -233,7 +233,7 @@ impl Files for FromArchiveCache {
                         results.push(Ok((query, result)));
                     }
                     Err(ArchiveQueryError::PackageMissing { query, alternates }) => {
-                        let pkgs: SmallVec<[CompactString; 4]> = alternates
+                        let pkgs: SmallVec<CompactString, 4> = alternates
                             .iter()
                             .map(|e| e.as_str(interner).into())
                             .collect();

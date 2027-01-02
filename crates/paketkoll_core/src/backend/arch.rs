@@ -118,10 +118,10 @@ impl Files for ArchLinux {
         tracing::debug!("Loading mtrees");
         // Directories are duplicated across packages, we deduplicate them here
         let seen_directories = DashSet::new();
-        // It is counter-intuitive, but we are faster if we collect into a vec here and
-        // start over later on with a new parallel iteration. No idea why. (241
-        // ms vs 264 ms according to hyperfine on my machine, stdev < 4 ms in
-        // both cases).
+        // It is counter-intuitive, but we are faster if we collect into a vec
+        // here and start over later on with a new parallel iteration. No idea
+        // why. (241 ms vs 264 ms according to hyperfine on my machine, stdev <
+        // 4 ms in both cases).
         let results: eyre::Result<Vec<FileEntry>> = pkgs_and_paths
             .into_par_iter()
             .flat_map_iter(|entry| match entry {
@@ -147,8 +147,8 @@ impl Files for ArchLinux {
         paths: &AHashSet<&Path>,
         interner: &Interner,
     ) -> eyre::Result<OwningPackagesResult> {
-        // Optimise for speed, go directly into package cache and look for files that
-        // contain the given string
+        // Optimise for speed, go directly into package cache and look for files
+        // that contain the given string
         let file_to_package = DashMap::with_hasher(ahash::RandomState::new());
         let db_root = PathBuf::from(self.pacman_config.db_path.as_str()).join("local");
 
@@ -189,7 +189,8 @@ impl Files for ArchLinux {
         let mut results = OriginalFilesResult::new();
 
         // List of directories to search for the package
-        let dir_candidates = smallvec::smallvec_inline![self.pacman_config.cache_dir.as_str()];
+        let dir_candidates: smallvec::SmallVec<&str, 4> =
+            smallvec::SmallVec::inline([self.pacman_config.cache_dir.as_str()]);
 
         for (pkg, queries) in queries_by_pkg {
             // We may not have exact package name, try to figure this out:
@@ -273,7 +274,7 @@ impl ArchLinux {
             // Error if we couldn't find the package
             let package_path = package_path.ok_or_else(|| ArchiveQueryError::PackageMissing {
                 query: *pkg_ref,
-                alternates: smallvec::smallvec![*pkg_ref],
+                alternates: smallvec::SmallVec::from([*pkg_ref]),
             })?;
             Ok((*pkg_ref, package_path))
         })
@@ -312,7 +313,7 @@ fn archive_to_entries(
 
 /// Files to ignore when reading archives
 fn special_archive_file(fname: &[u8]) -> bool {
-    hashify::tiny_set!(
+    hashify::set!(
         fname,
         b".BUILDINFO",
         b".CHANGELOG",

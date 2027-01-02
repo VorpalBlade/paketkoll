@@ -7,6 +7,13 @@ use rune::ContextError;
 use rune::Module;
 use sysinfo::CpuRefreshKind;
 use sysinfo::MemoryRefreshKind;
+use thiserror::Error;
+
+#[derive(Debug, Any, Error)]
+enum SysInfoError {
+    #[error("Failed to access system information: {0}")]
+    Sysinfo(#[from] sysinfo::Error),
+}
 
 /// System info access
 #[derive(Debug, Any)]
@@ -23,13 +30,13 @@ struct SysInfo {
 impl SysInfo {
     /// Create a new system info object
     #[rune::function(path = Self::new)]
-    fn new() -> Self {
-        Self {
-            inner: sysinfo::System::new(),
+    fn new() -> Result<Self, SysInfoError> {
+        Ok(Self {
+            inner: sysinfo::System::new()?,
             cpu_loaded: false,
             pci_devices: None,
             pci_db: None,
-        }
+        })
     }
 
     /// Total amount of memory in kB
@@ -48,14 +55,14 @@ impl SysInfo {
 
     /// The kernel version
     #[rune::function]
-    fn kernel(&self) -> Option<String> {
-        sysinfo::System::kernel_version()
+    fn kernel(&self) -> Result<String, SysInfoError> {
+        Ok(sysinfo::System::kernel_version()?)
     }
 
     /// The DNS hostname
     #[rune::function]
-    fn host_name(&self) -> Option<String> {
-        sysinfo::System::host_name()
+    fn host_name(&self) -> Result<String, SysInfoError> {
+        Ok(sysinfo::System::host_name()?)
     }
 
     /// The OS ID
@@ -71,14 +78,14 @@ impl SysInfo {
     /// On Linux this corresponds to the `VERSION_ID` field in `/etc/os-release`
     /// or `DISTRIB_RELEASE` in `/etc/lsb-release`.
     #[rune::function]
-    fn os_version(&self) -> Option<String> {
-        sysinfo::System::os_version()
+    fn os_version(&self) -> Result<String, SysInfoError> {
+        Ok(sysinfo::System::os_version()?)
     }
 
     /// Number of physical CPU cores
     #[rune::function]
-    fn cpu_cores(&self) -> Option<usize> {
-        sysinfo::System::physical_core_count()
+    fn cpu_cores(&self) -> Result<usize, SysInfoError> {
+        Ok(sysinfo::System::physical_core_count()?)
     }
 
     /// Get the CPU vendor

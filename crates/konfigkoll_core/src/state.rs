@@ -451,7 +451,8 @@ pub fn diff(
                     let after_discr = FsEntryDiscriminants::from(&after.entry);
 
                     if before.removed_before_added || before_discr != after_discr {
-                        // The entry was removed before being added back, generate a removal
+                        // The entry was removed before being added back,
+                        // generate a removal
                         results.push(FsInstruction {
                             path: path.clone(),
                             op: FsOp::Remove,
@@ -512,7 +513,7 @@ pub fn diff(
                     (None, None) => (),
                     (Some(_), None) => {
                         results.push(FsInstruction {
-                            path: path.clone(),
+                            path,
                             op: FsOp::Comment,
                             comment: Some("Group change unneeded".into()),
                             pkg,
@@ -521,7 +522,7 @@ pub fn diff(
                     (Some(v1), Some(v2)) if v1 == v2 => (),
                     (None | Some(_), Some(v)) => {
                         results.push(FsInstruction {
-                            path: path.clone(),
+                            path,
                             op: FsOp::SetGroup { group: v },
                             comment: None,
                             pkg,
